@@ -6,9 +6,11 @@ Each example lives in its own top-level directory with pinned runtime and depend
 
 ## Examples
 
-> **Status:** This repository has just been initialized and does not yet contain any published examples on `main`. Runnable examples will be added through pull requests and listed here once merged.
+| Example | Stack | What It Demonstrates |
+| --- | --- | --- |
+| [Multi-Window Group Aggregation with Flink](flink-multi-window-aggregation/README.md) (`flink-multi-window-aggregation/`) | Apache Flink 1.20.3, Apache Fluss 1.0.0, Fluss Flink 1.20 connector 1.0.0 | Offloading keyed multi-window `SUM` accumulation from Flink's `GroupAggregate` operator to the Fluss Aggregation Merge Engine, including signed-delta changelog translation, a Flink baseline path, an independent snapshot oracle, and checkpoint undo recovery across TaskManager `SIGKILL` restarts. |
 
-Until the first examples are published, see the [Apache Fluss website](https://fluss.apache.org/) and the [Apache Fluss repository](https://github.com/apache/fluss) for documentation and project information.
+Open an example directory and follow its `README.md` for prerequisites, setup, verification, and cleanup instructions.
 
 ## How Examples Are Organized
 
@@ -25,7 +27,7 @@ To contribute a new example via pull request:
 1. Place the example in its own top-level directory with a clear, descriptive name.
 2. Keep the example self-contained with pinned dependency and runtime versions.
 3. Include a `README.md` covering prerequisites, step-by-step run and verification instructions, and cleanup commands.
-4. Add an entry for the example to the **Examples** section of this root `README.md` in the same pull request.
+4. Add an entry for the example to the **Examples** table in this root `README.md` in the same pull request.
 
 ## Resources
 

@@ -1,0 +1,7 @@
+**
+!runtime/
+!runtime/Dockerfile.flink
+!.runtime/
+!.runtime/connector.jar
+!src/
+!src/AssignWindows.java

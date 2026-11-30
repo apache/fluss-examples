@@ -1,0 +1,61 @@
+name: hotel-window-blog
+services:
+  zookeeper:
+    image: zookeeper:3.9.2
+  coordinator:
+    image: apache/fluss:1.0.0@sha256:ff461b45438033da4fd1c2556d3f978f3603bb3632fe075c2bd57388339a58cb
+    command: coordinatorServer
+    depends_on: [zookeeper]
+    environment:
+      FLUSS_PROPERTIES: |
+        zookeeper.address: zookeeper:2181
+        bind.listeners: FLUSS://coordinator:9123
+        remote.data.dir: /shared/remote
+        default.replication.factor: 1
+    volumes: ["remote:/shared"]
+  tablet:
+    image: apache/fluss:1.0.0@sha256:ff461b45438033da4fd1c2556d3f978f3603bb3632fe075c2bd57388339a58cb
+    command: tabletServer
+    depends_on: [coordinator]
+    environment:
+      FLUSS_PROPERTIES: |
+        zookeeper.address: zookeeper:2181
+        bind.listeners: FLUSS://tablet:9123
+        remote.data.dir: /shared/remote
+        data.dir: /shared/tablet
+        tablet-server.id: 0
+        default.replication.factor: 1
+    volumes: ["remote:/shared"]
+  jobmanager:
+    build:
+      context: .
+      dockerfile: runtime/Dockerfile.flink
+    image: flink-multi-window-aggregation:1.20.3-fluss1.0.0
+    command: jobmanager
+    ports: ["127.0.0.1:18096:8081"]
+    environment:
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: jobmanager
+        rest.bind-address: 0.0.0.0
+        jobmanager.memory.process.size: 1536m
+        execution.checkpointing.interval: 3600s
+        execution.checkpointing.timeout: 60s
+        state.checkpoints.dir: file:///checkpoints
+        restart-strategy.type: fixed-delay
+        restart-strategy.fixed-delay.attempts: 5
+        restart-strategy.fixed-delay.delay: 3s
+    volumes: ["./:/example", "checkpoints:/checkpoints", "remote:/shared"]
+  taskmanager:
+    image: flink-multi-window-aggregation:1.20.3-fluss1.0.0
+    command: taskmanager
+    depends_on: [jobmanager]
+    environment:
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: jobmanager
+        taskmanager.numberOfTaskSlots: 8
+        taskmanager.memory.process.size: 2048m
+        state.checkpoints.dir: file:///checkpoints
+    volumes: ["./:/example", "checkpoints:/checkpoints", "remote:/shared"]
+volumes:
+  remote:
+  checkpoints:
