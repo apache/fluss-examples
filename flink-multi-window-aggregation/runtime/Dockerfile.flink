@@ -1,0 +1,15 @@
+FROM flink:1.20.3-scala_2.12-java11@sha256:1f3ada93c2d60ae65e8d1de2e099844e8905650788b3e560cfcee48c112eb4d2 AS flink
+
+FROM eclipse-temurin:11-jdk-jammy@sha256:56baf52be9510d77b5eaca50f3b0d5b4553ceffe6f98a52d4c82b5f4c73c5b82 AS compiler
+WORKDIR /build
+COPY --from=flink /opt/flink/lib/ ./lib/
+COPY .runtime/connector.jar ./lib/fluss-connector.jar
+COPY src/AssignWindows.java ./
+RUN mkdir classes \
+    && javac --release 11 -cp 'lib/*' -d classes AssignWindows.java \
+    && jar cf assign-windows.jar -C classes .
+
+FROM flink
+COPY --from=compiler /build/lib/fluss-connector.jar /opt/flink/lib/fluss-connector.jar
+COPY --from=compiler /build/assign-windows.jar /opt/flink/assign-windows.jar
+RUN install -d -o flink -g flink /checkpoints
